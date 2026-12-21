@@ -78,7 +78,7 @@ export function DashboardPage({
     <>
       <PageHeading
         eyebrow="COMMUNITY AT A GLANCE"
-        title="Good morning, Admin"
+        title="Maintenance overview"
         text="Here’s what’s happening at your residence today."
         action={
           <div className="period-select">

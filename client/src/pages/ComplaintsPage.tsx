@@ -187,6 +187,7 @@ export function ComplaintsPage({
                   </span>
                 </div>
                 <p>{item.description}</p>
+                {item.image && <img className="attachment" src={item.image} alt="Repair attachment" />}
                 <div className="complaint-meta">
                   <span>
                     Flat <strong>{item.flatNumber}</strong>

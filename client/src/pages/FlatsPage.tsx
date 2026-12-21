@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Modal } from '../components/Modal';
 import { PageHeading } from '../components/PageHeading';
 import { money } from '../money';
-import { api, type Flat } from '../api';
+import { api, type Flat, type Invitation } from '../api';
 
 export function FlatsPage({
   flats,
@@ -17,6 +17,28 @@ export function FlatsPage({
   onNotice: (message: string) => void;
   onError: (message: string) => void;
 }) {
+  const [invitation, setInvitation] = useState<Invitation>();
+  const [copied, setCopied] = useState(false);
+  async function copyInvite(item: Invitation) {
+    setInvitation(item);
+    setCopied(false);
+    try {
+      await navigator.clipboard.writeText(item.inviteLink);
+      setCopied(true);
+    } catch {
+      /* The link is selectable in the dialog when clipboard access is blocked. */
+    }
+  }
+  async function sendInvite(id: string) {
+    setSaving(true);
+    try {
+      await copyInvite(await api.invite(id));
+    } catch (e) {
+      onError(e instanceof Error ? e.message : 'Unable to issue invite.');
+    } finally {
+      setSaving(false);
+    }
+  }
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<Flat | null>(null);
   const [formError, setFormError] = useState('');
@@ -32,12 +54,17 @@ export function FlatsPage({
       flatNumber: String(data.get('flatNumber')).trim().toUpperCase(),
       residentName: String(data.get('residentName')).trim(),
       phone: String(data.get('phone')).trim(),
+      email: String(data.get('email') ?? '').trim(),
       monthlyFee: Number(data.get('monthlyFee')),
     };
     setSaving(true);
     try {
       if (editing) await api.updateFlat(editing._id, payload);
-      else await api.createFlat(payload);
+      else {
+        const result = await api.createFlat(payload);
+        setCopied(false);
+        setInvitation(result);
+      }
       await onRefresh();
       setFormOpen(false);
       setEditing(null);
@@ -136,9 +163,20 @@ export function FlatsPage({
                       {flat.residentName}
                     </span>
                   </td>
-                  <td>{flat.phone}</td>
+                  <td>
+                    {flat.phone}
+                    <small className="notes">{flat.email}</small>
+                  </td>
                   <td>{money(flat.monthlyFee)}</td>
                   <td className="actions-cell">
+                    <button
+                      className="text-button"
+                      disabled={saving}
+                      aria-label={'Copy Invite Link for ' + flat.flatNumber}
+                      onClick={() => void sendInvite(flat._id)}
+                    >
+                      Copy Invite Link
+                    </button>
                     <button
                       className="icon-button"
                       aria-label={`Edit flat ${flat.flatNumber}`}
@@ -179,6 +217,23 @@ export function FlatsPage({
           )}
         </div>
       </section>
+      {invitation && (
+        <Modal title="Owner invitation" onClose={() => setInvitation(undefined)}>
+          <p className="modal-copy">
+            This link works once for 24 hours. Share it privately with the registered owner. A new invitation
+            replaces the previous one.
+          </p>
+          <div className="modal-form">
+            <label>
+              INVITE LINK
+              <input readOnly value={invitation.inviteLink} onFocus={(e) => e.target.select()} />
+            </label>
+            <button className="button button-primary" onClick={() => void copyInvite(invitation)}>
+              {copied ? 'Link copied' : 'Copy Invite Link'}
+            </button>
+          </div>
+        </Modal>
+      )}
       {formOpen && (
         <Modal
           title={editing ? `Edit ${editing.flatNumber}` : 'Add a residence'}
@@ -220,6 +275,10 @@ export function FlatsPage({
                 placeholder="Contact number"
                 defaultValue={editing?.phone}
               />
+            </label>
+            <label>
+              EMAIL (OPTIONAL)
+              <input type="email" name="email" defaultValue={editing?.email} />
             </label>
             <label>
               MONTHLY MAINTENANCE (₹)

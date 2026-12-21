@@ -1,0 +1,219 @@
+.login-wrap {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 15px;
+  background: radial-gradient(ellipse at 12% 5%, #d9e9dc, transparent 56%), #f5f7f4;
+}
+.login-card {
+  width: min(100%, 450px);
+  padding: clamp(20px, 5vw, 40px);
+  box-shadow: 0 18px 65px #20362f0d;
+}
+.login-card .brand {
+  margin: 0 0 32px;
+}
+.login-card h1 {
+  font:
+    800 26px Manrope,
+    sans-serif;
+  letter-spacing: -0.9px;
+  margin: 0 0 10px;
+}
+.login-tabs,
+.auth-methods {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 22px;
+}
+.login-tabs {
+  background: #eff4ef;
+  padding: 4px;
+  border-radius: 12px;
+}
+.login-tabs button,
+.auth-methods button {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: #52665d;
+  font-weight: 600;
+  padding: 10px 4px;
+  font-size: 12px;
+  border-radius: 9px;
+}
+.login-tabs button[aria-pressed='true'] {
+  color: #fff;
+  background: #244b3d;
+}
+.auth-methods button {
+  border-radius: 0;
+  border-bottom: 2px solid #e5ede6;
+}
+.auth-methods button[aria-pressed='true'] {
+  color: #244b3d;
+  border-bottom-color: #244b3d;
+}
+.identity {
+  margin-top: auto;
+  display: grid;
+  gap: 7px;
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+.identity small {
+  color: #39634e;
+  background: #e9f3ea;
+  padding: 4px 9px;
+  border-radius: 12px;
+  width: fit-content;
+}
+.identity button {
+  justify-self: start;
+}
+.identity + .sidebar-foot {
+  margin-top: 0;
+}
+.sidebar {
+  overflow-y: auto;
+}
+.notes {
+  display: block;
+  color: #64766e;
+  font-size: 11px;
+  max-width: 320px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.attachment {
+  display: block;
+  max-width: 100%;
+  width: 220px;
+  max-height: 240px;
+  object-fit: contain;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+.owner-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) minmax(0, 3fr);
+  gap: 18px;
+}
+.owner-grid .feed {
+  max-height: 320px;
+  overflow-y: auto;
+}
+.owner-dues {
+  padding: 28px;
+  background: linear-gradient(140deg, #fff, #e9f3ea);
+  margin-bottom: 20px;
+}
+.owner-dues h2 {
+  font:
+    800 32px Manrope,
+    sans-serif;
+  margin: 18px 0;
+}
+.owner-dues p,
+.feed p,
+.receipt p {
+  color: #65776f;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.portal-panel {
+  margin-bottom: 20px;
+  min-width: 0;
+}
+.portal-panel .panel-heading {
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 20px 23px;
+}
+.feed article {
+  border-top: 1px solid #edf0ed;
+  padding: 18px 24px;
+  overflow-wrap: anywhere;
+}
+.feed strong {
+  display: block;
+  margin-right: 70px;
+}
+.feed .priority {
+  float: right;
+}
+.feed p {
+  margin: 6px 0;
+  white-space: pre-wrap;
+}
+.feed small,
+.portal-panel small {
+  color: #6d8075;
+}
+.receipt {
+  padding: 20px 0;
+}
+.receipt strong {
+  font-size: 21px;
+}
+.modal {
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+@media (max-width: 760px) {
+  .sidebar .brand > span:last-child {
+    display: none;
+  }
+  .sidebar .brand-mark {
+    flex-shrink: 0;
+  }
+  .sidebar .brand {
+    justify-content: center;
+  }
+  .owner-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .identity {
+    padding: 8px 0;
+  }
+  .identity strong,
+  .identity small,
+  .identity span {
+    display: none;
+  }
+  .identity button {
+    justify-self: center;
+    font-size: 20px;
+  }
+  .login-card .brand > span:last-child {
+    display: block;
+  }
+  .page-heading p {
+    overflow-wrap: anywhere;
+  }
+}
+@media print {
+  body:has(.receipt) * {
+    visibility: hidden;
+  }
+  body:has(.receipt) .modal-backdrop,
+  body:has(.receipt) .modal {
+    position: static;
+    display: block;
+    overflow: visible;
+    box-shadow: none;
+    background: white;
+    transform: none;
+  }
+  .receipt,
+  .receipt * {
+    visibility: visible !important;
+  }
+  .receipt {
+    position: absolute;
+    inset: 12mm 12mm auto;
+    padding: 12mm;
+    border: 1px solid #ccc;
+  }
+}
