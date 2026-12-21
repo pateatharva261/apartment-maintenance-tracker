@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { Types } from 'mongoose';
 import { Flat } from '../models/Flat';
+import { Payment } from '../models/Payment';
 
 export async function listFlats(_request: Request, response: Response, next: NextFunction): Promise<void> {
   try {
@@ -64,6 +65,10 @@ export async function deleteFlat(request: Request, response: Response, next: Nex
     const id = request.params.id;
     if (typeof id !== 'string' || !Types.ObjectId.isValid(id)) {
       response.status(400).json({ error: 'Invalid flat id.' });
+      return;
+    }
+    if (await Payment.exists({ flatId: id })) {
+      response.status(400).json({ error: 'Cannot delete a flat with recorded payments.' });
       return;
     }
     const flat = await Flat.findByIdAndDelete(id);
