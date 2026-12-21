@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm --prefix server ci --include=dev && npm --prefix client ci --include=dev",
+  "buildCommand": "npm --prefix server run build && npm --prefix client run build",
+  "outputDirectory": "client/dist",
+  "rewrites": [
+    {
+      "source": "/health",
+      "destination": "/api/haven"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "/api/haven"
+    }
+  ]
+}

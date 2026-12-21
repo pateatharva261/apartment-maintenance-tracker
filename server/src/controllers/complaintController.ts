@@ -1,8 +1,13 @@
 import type { Request, Response, NextFunction } from 'express';
 import { Types } from 'mongoose';
+import { Flat } from '../models/Flat';
 import { Complaint } from '../models/Complaint';
 
-export async function listComplaints(request: Request, response: Response, next: NextFunction): Promise<void> {
+export async function listComplaints(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
   try {
     const filter: Record<string, string> = {};
     for (const key of ['status', 'category', 'priority', 'flatNumber']) {
@@ -33,27 +38,49 @@ export async function getComplaint(request: Request, response: Response, next: N
   }
 }
 
-export async function createComplaint(request: Request, response: Response, next: NextFunction): Promise<void> {
+export async function createComplaint(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
   try {
-    const complaint = await Complaint.create({ ...request.body, status: request.body?.status ?? 'Open' });
+    const { flatNumber, category, description, priority, status = 'Open' } = request.body;
+    const flat = typeof flatNumber === 'string' ? await Flat.findOne({ flatNumber }) : null;
+    const complaint = await Complaint.create({
+      flatNumber: flat?.flatNumber ?? flatNumber,
+      flatId: flat?._id,
+      category,
+      description,
+      priority,
+      status,
+    });
     response.status(201).json(complaint);
   } catch (error) {
     next(error);
   }
 }
 
-export async function updateComplaint(request: Request, response: Response, next: NextFunction): Promise<void> {
+export async function updateComplaint(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
   try {
     const id = request.params.id;
     if (typeof id !== 'string' || !Types.ObjectId.isValid(id)) {
       response.status(400).json({ error: 'Invalid complaint id.' });
       return;
     }
-    const complaint = await Complaint.findByIdAndUpdate(id, request.body, {
-      new: true,
-      runValidators: true,
-      context: 'query',
-    });
+    const { status, priority, category, description } = request.body;
+    const complaint = await Complaint.findByIdAndUpdate(
+      id,
+      { $set: { status, priority, category, description } },
+      {
+        new: true,
+        runValidators: true,
+        context: 'query',
+      },
+    );
     if (!complaint) {
       response.status(404).json({ error: 'Complaint not found.' });
       return;
@@ -64,7 +91,11 @@ export async function updateComplaint(request: Request, response: Response, next
   }
 }
 
-export async function deleteComplaint(request: Request, response: Response, next: NextFunction): Promise<void> {
+export async function deleteComplaint(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
   try {
     const id = request.params.id;
     if (typeof id !== 'string' || !Types.ObjectId.isValid(id)) {

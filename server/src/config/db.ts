@@ -6,5 +6,5 @@ export async function connectDatabase(): Promise<void> {
     throw new Error('MONGO_URI is required to connect to MongoDB.');
   }
 
-  await mongoose.connect(mongoUri);
+  await mongoose.connect(mongoUri, process.env.VERCEL ? { maxPoolSize: 5, serverSelectionTimeoutMS: 8000 } : {});
 }

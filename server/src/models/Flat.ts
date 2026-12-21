@@ -4,6 +4,7 @@ export interface FlatDocument {
   flatNumber: string;
   residentName: string;
   phone: string;
+  email?: string;
   monthlyFee: number;
 }
 
@@ -16,7 +17,15 @@ const flatSchema = new Schema<FlatDocument>({
     trim: true,
   },
   residentName: { type: String, required: true, trim: true },
-  phone: { type: String, required: true, trim: true },
+  phone: { type: String, required: true, trim: true, unique: true },
+  email: {
+    type: String,
+    trim: true,
+    lowercase: true,
+    unique: true,
+    sparse: true,
+    match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+  },
   monthlyFee: { type: Number, required: true, min: 1 },
 });
 

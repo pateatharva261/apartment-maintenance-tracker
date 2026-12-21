@@ -1,4 +1,10 @@
 import 'dotenv/config';
+import { demoManagerEmail } from './config/auth';
+import bcrypt from 'bcryptjs';
+import { User } from './models/User';
+import { Notice } from './models/Notice';
+import { Expense } from './models/Expense';
+import { linkOwner } from './owners';
 import mongoose from 'mongoose';
 import { connectDatabase } from './config/db';
 import { Complaint, type ComplaintDocument } from './models/Complaint';
@@ -68,7 +74,52 @@ const complaints: ComplaintDocument[] = [
 ];
 
 async function seed(): Promise<void> {
+  if (process.env.NODE_ENV === 'production') throw new Error('Demo seeding is disabled in production.');
   await connectDatabase();
+  await Promise.all([Flat.init(), User.init(), Payment.init()]);
+  const email = demoManagerEmail;
+  const password = 'HavenDemo!2026';
+  const manager = await User.findOneAndUpdate(
+    { role: 'manager', email },
+    {
+      $setOnInsert: {
+        name: 'Residence Manager',
+        phone: '9876500000',
+        passwordHash: await bcrypt.hash(password, 12),
+        isVerified: true,
+      },
+    },
+    { upsert: true, new: true },
+  ).select('+passwordHash');
+  if (manager.passwordHash && (await bcrypt.compare(password, manager.passwordHash))) {
+    console.log('Demo manager — ' + email + ' / ' + password);
+  }
+  const createdBy = manager._id;
+  for (const notice of [
+    {
+      title: 'Water tank cleaning',
+      message: 'Water supply will pause on Saturday from 10 am to noon. Please store water in advance.',
+      priority: 'Urgent',
+    },
+    {
+      title: 'Society meeting',
+      message: 'Join us in the clubhouse on Sunday at 5 pm to discuss the garden and parking plan.',
+      priority: 'Normal',
+    },
+  ]) {
+    await Notice.updateOne({ createdBy, title: notice.title }, { $setOnInsert: notice }, { upsert: true });
+  }
+  for (const expense of [
+    { title: 'Lift service', category: 'Repairs', amount: 4800 },
+    { title: 'Common area electricity', category: 'Utilities', amount: 3200 },
+    { title: 'Cleaning supplies', category: 'Housekeeping', amount: 1250 },
+  ]) {
+    await Expense.updateOne(
+      { createdBy, title: expense.title },
+      { $setOnInsert: { ...expense, date: new Date() } },
+      { upsert: true },
+    );
+  }
   const paidAt = new Date();
   const month = paidAt.getMonth() + 1;
   const year = paidAt.getFullYear();
@@ -78,7 +129,12 @@ async function seed(): Promise<void> {
 
   for (const { mode, ...resident } of flats) {
     const { flatNumber } = resident;
-    const result = await Flat.updateOne({ flatNumber }, { $setOnInsert: resident }, { upsert: true });
+    const email = flatNumber.toLowerCase() + '@haven.local';
+    const result = await Flat.updateOne(
+      { flatNumber },
+      { $setOnInsert: { ...resident, email } },
+      { upsert: true },
+    );
     addedFlats += result.upsertedCount;
 
     // Never attach demo records to an unrelated resident with the same flat number.
@@ -108,6 +164,15 @@ async function seed(): Promise<void> {
       );
       addedComplaints += created.upsertedCount;
     }
+  }
+  // Link legacy records once. Stable ids prevent leaks when a flat is renumbered.
+  for (const flat of await Flat.find()) {
+    await linkOwner(flat);
+    await Complaint.updateMany(
+      { flatNumber: flat.flatNumber, flatId: { $exists: false } },
+      { $set: { flatId: flat._id } },
+      { timestamps: false },
+    );
   }
   console.log(
     `Added ${addedFlats} flats, ${addedPayments} payments (${month}/${year}), ${addedComplaints} complaints.`,

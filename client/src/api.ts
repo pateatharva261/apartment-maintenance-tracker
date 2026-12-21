@@ -86,7 +86,8 @@ export type OwnerDashboard = {
 };
 export type Receipt = { payment: Payment; residentName: string };
 
-const API_BASE = (import.meta.env.VITE_API_URL ?? 'http://localhost:5000/api').replace(/\/$/, '');
+const defaultApi = import.meta.env.PROD ? '/api' : 'http://localhost:5000/api';
+const API_BASE = (import.meta.env.VITE_API_URL ?? defaultApi).replace(/\/$/, '');
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const token = getToken();

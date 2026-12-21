@@ -1,0 +1,17 @@
+**/node_modules/
+**/dist/
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+**/*.log
+**/*.pem
+**/*.key
+.git/
+.vercel/
+.code0/
+.agents/
+.codex/
+.aws/
+README.md
+server/README.md
+server/src/seed.ts
